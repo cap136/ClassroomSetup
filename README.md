@@ -13,6 +13,7 @@ Site: https://cap136.github.io/ClassroomSetup/
 - **Create:** 40 shapes, or draw your own on the plan. Add a photo and measurements.
 - **Grab button** (Settings): a bookmark that sends any store page to the site, for stores that block page readers.
 - **Room editor:** drag, resize, turn, rename in place, color, group, line up, lock, copy, undo with history. Draw spaces, boundary lines, walls, power cords and internet cables. Tap a wall's length to type its exact size.
+- **Sides:** drag a whole side of a space, an item, or the room (Room walls) to resize. Double-tap a side to add a corner.
 - **Groups:** Group space ties a space to everything in it, so dragging any piece moves it all. The Group menu can do every space at once. Double-tap one piece to work on just that one. Small groups (desk and chair) stay together inside a grouped space.
 - **Spaces:** open one part of the room to plan its items, materials checklist and notes, and print it on its own page.
 - **Check room:** overlaps, blocked doors and outlets, cords across doorways, and where a 3 ft wide path reaches. A planning help, not an official ADA or fire inspection.
