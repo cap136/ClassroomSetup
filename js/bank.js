@@ -45,10 +45,10 @@ a(2,'jc15','15 cubby with paper slots','cubby',48,15,35.5,wood,'Jonti-Craft 0415
 a(2,'jcisl','Two-sided storage island','cubby',48,28.5,29.5,wood,'Jonti-Craft 3093JC',W+'jc-2x-side-island-20-cubb/5313093.html',{cols:5});
 a(2,'jclock','5 section coat locker','cubby',48,15,50.5,wood,'Jonti-Craft','https://www.schoolspecialty.com/jonti-craft-5-section-coat-locker-wood-48-x-15-x-50-12-inches-090652',{cols:5});
 a(2,'jcstep','5 section coat locker with step','cubby',48,17.5,50.5,wood,'Jonti-Craft 0468JC','https://www.todaysclassroom.com/5-section-coat-locker-with-step-jonti-craft-0468jc/',{cols:5});
-a(2,'kal22','KALLAX 2 x 2 cubes','shelf',30.375,15.375,30.375,wht,'IKEA',D+'ikea-kallax-shelf-unit-2x2',{cols:2});
-a(2,'kal42','KALLAX 4 x 2, on its side','shelf',57.875,15.375,30.375,wht,'IKEA',D+'ikea-kallax-shelf-unit-4x2',{cols:4});
-a(2,'kal24','KALLAX 2 x 4, tall','shelf',30.125,15.375,57.625,wht,'IKEA','https://www.ikea.com/us/en/p/kallax-shelf-unit-white-80275887/',{cols:2});
-a(2,'kal44','KALLAX 4 x 4','shelf',57.875,15.375,57.625,wht,'IKEA','https://www.ikea.com/us/en/p/kallax-shelf-unit-white-10637302/',{cols:4});
+a(2,'kal22','KALLAX 2 x 2 cubes','shelf',30.375,15.375,30.375,wht,'IKEA',D+'ikea-kallax-shelf-unit-2x2',{cols:2,edge:2.875});
+a(2,'kal42','KALLAX 4 x 2, on its side','shelf',57.875,15.375,30.375,wht,'IKEA',D+'ikea-kallax-shelf-unit-4x2',{cols:4,edge:2.875});
+a(2,'kal24','KALLAX 2 x 4, tall','shelf',30.125,15.375,57.625,wht,'IKEA','https://www.ikea.com/us/en/p/kallax-shelf-unit-white-80275887/',{cols:2,edge:2.875});
+a(2,'kal44','KALLAX 4 x 4','shelf',57.875,15.375,57.625,wht,'IKEA','https://www.ikea.com/us/en/p/kallax-shelf-unit-white-10637302/',{cols:4,edge:2.875});
 a(2,'book3','Bookcase, 3 ft','shelf',36,12,48,wood,'','',{cols:3});
 a(2,'cab','Tall storage cabinet','cabinet',36,18,72,grey);
 a(2,'lat','Lateral file','cabinet',36,18,28,grey);

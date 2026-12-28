@@ -45,11 +45,11 @@ function txt(s,n){return s==null?'':String(s).slice(0,n||200)}
 function id_(s){s=String(s||'').replace(/[^\w-]/g,'').slice(0,40);return s||uid('e')}
 function pts_(p){return Array.isArray(p)?p.slice(0,200).map(function(q){return [num(q&&q[0],-6000,6000,0),num(q&&q[1],-6000,6000,0)]}):[]}
 function cleanItem(e){if(!e)return null;var o={id:id_(e.id),n:txt(e.n),cat:CATS.indexOf(e.cat)>=0?e.cat:CATS[0],s:e.s==='poly'||SHAPES[e.s]||/^[a-z]{2,14}$/.test(e.s||'')?e.s:'table',w:num(e.w,1,1200,24),d:num(e.d,1,1200,24),h:num(e.h,0,400,0),c:hex(e.c,'#e2b981'),brand:txt(e.brand,80),link:link(e.link),img:pic(e.img),price:txt(e.price,20)};
- if(e.pts)o.pts=pts_(e.pts);['cols','rows'].forEach(function(k){if(e[k])o[k]=Math.round(num(e[k],1,20,2))});if(e.wall)o.wall=1;if(e.crop)o.crop={z:num(e.crop.z,1,6,1),x:num(e.crop.x,-1,1,0),y:num(e.crop.y,-1,1,0)};if(e.t)o.t=1;return o}
+ if(e.pts)o.pts=pts_(e.pts);['cols','rows'].forEach(function(k){if(e[k])o[k]=Math.round(num(e[k],1,40,2))});['edge','sw','sd'].forEach(function(k){if(e[k])o[k]=num(e[k],.1,1200,1)});if(!o.cols&&SEC[o.s]&&(o.cs=o.n.match(/\b(\d{1,2})[ -]sections?\b/i)))o.cols=num(o.cs[1],1,40,2);delete o.cs;if(e.wall)o.wall=1;if(e.crop)o.crop={z:num(e.crop.z,1,6,1),x:num(e.crop.x,-1,1,0),y:num(e.crop.y,-1,1,0)};if(e.t)o.t=1;return o}
 var KINDS={item:1,door:1,window:1,outlet:1,flooroutlet:1,data:1,'switch':1,phone:1,line:1,area:1,text:1};
 function cleanEl(e){if(!e||!KINDS[e.k])return null;var o={id:id_(e.id),k:e.k};
  if(e.k==='line'||e.k==='area'){o.pts=pts_(e.pts);if(o.pts.length<2)return null;o.n=txt(e.n);o.c=hex(e.c,'#4f8f7a');o.note=txt(e.note,4000);if(e.k==='line'){o.sub=/^(wall|bound|cord|net)$/.test(e.sub)?e.sub:'bound'}else o.mats=(Array.isArray(e.mats)?e.mats:[]).slice(0,200).map(function(m){return {t:txt(m&&m.t),ok:m&&m.ok?1:0}})}
- else{o=Object.assign(cleanItem(e),{k:e.k,x:num(e.x,-6000,6000,0),y:num(e.y,-6000,6000,0),r:num(e.r,-720,720,0),note:txt(e.note,4000),bn:txt(e.bn)});delete o.cat;if(e.n==null)delete o.n;if(e.b)o.b=id_(e.b);if(e.wi!=null&&e.wi>=0){o.wi=Math.round(num(e.wi,0,200,0));o.wf=num(e.wf,-6000,6000,0)}['flip','out','dbl','nodoor','pic'].forEach(function(k){if(e[k])o[k]=1});if(e.st==='need'||e.st==='ordered')o.st=e.st;if(e.k==='text')o.fs=num(e.fs,2,80,9)}
+ else{o=Object.assign(cleanItem(e),{k:e.k,x:num(e.x,-6000,6000,0),y:num(e.y,-6000,6000,0),r:num(e.r,-720,720,0),note:txt(e.note,4000),bn:txt(e.bn)});delete o.cat;if(e.n==null)delete o.n;if(e.b)o.b=id_(e.b);if(e.wi!=null&&e.wi>=0){o.wi=Math.round(num(e.wi,0,200,0));o.wf=num(e.wf,-6000,6000,0)}['flip','out','dbl','nodoor','pic','stretch'].forEach(function(k){if(e[k])o[k]=1});if(e.st==='need'||e.st==='ordered')o.st=e.st;if(e.k==='text')o.fs=num(e.fs,2,80,9)}
  if(e.g)o.g=id_(e.g);if(e.g&&Array.isArray(e.gs)&&e.gs.length)o.gs=e.gs.slice(-5).map(id_);if(e.lock)o.lock=1;return o}
 function cleanRoom(r){if(!r||!Array.isArray(r.poly)||r.poly.length<3)return null;return {id:id_(r.id),name:txt(r.name,120)||'My classroom',updated:txt(r.updated,40),floor:hex(r.floor,'#fdfbf4'),ceil:num(r.ceil,0,400,0),note:txt(r.note,4000),poly:orient(pts_(r.poly)),els:(Array.isArray(r.els)?r.els:[]).slice(0,1500).map(cleanEl).filter(Boolean)}}
 /* ---------- bank ---------- */
@@ -57,7 +57,7 @@ function bank(){return DB.custom.concat(STARTER).map(function(b){var e=DB.edits[
 function bankItem(id){var b=DB.custom.concat(STARTER).filter(function(x){return x.id===id})[0];return b?Object.assign({},b,DB.edits[id]||{}):null}
 function editBank(id,ch){var c=DB.custom.filter(function(x){return x.id===id})[0];if(c)Object.assign(c,ch);else DB.edits[id]=Object.assign(DB.edits[id]||{},ch);saveBank()}
 function nameOf(e){if(e.n!=null&&(e.n!==''||e.k==='line'||e.k==='area'||e.k==='text'))return e.n;var b=e.b&&bankItem(e.b);return b?b.n:e.bn||''}
-function fromBank(b){var e={id:uid('e'),k:b.k||'item',b:b.id,bn:b.n,s:b.s,w:b.w,d:b.d,h:b.h||0,c:b.c,x:0,y:0,r:0};['cols','rows','pts','img','link','brand','price','dbl','nodoor','crop'].forEach(function(k){if(b[k])e[k]=clone(b[k])});if(b.wall)e.wi=0,e.wf=0;return e}
+function fromBank(b){var e={id:uid('e'),k:b.k||'item',b:b.id,bn:b.n,s:b.s,w:b.w,d:b.d,h:b.h||0,c:b.c,x:0,y:0,r:0};['cols','rows','edge','sw','sd','pts','img','link','brand','price','dbl','nodoor','crop'].forEach(function(k){if(b[k])e[k]=clone(b[k])});if(b.wall)e.wi=0,e.wf=0;return e}
 /* ---------- geometry ---------- */
 function area2(p){var a=0;for(var i=0;i<p.length;i++){var q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2}
 function orient(p){return area2(p)<0?p.slice().reverse():p}
