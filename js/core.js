@@ -18,25 +18,30 @@ function parseLen(s,bareFeet){s=FIND.norm(String(s)).trim();var m;
  if(m=s.match(/^(\d+)\s+(\d+(?:\.\d+)?)$/)&&bareFeet)return +m[1]*12+ +m[2];
  if(m=s.match(/^(\d+(?:\.\d+)?)$/))return +m[1]*(bareFeet?12:1);return null}
 /* ---------- storage ---------- */
-var KEY='classroom-setup-v1',DB;
+/* LOCKED: the PIN version (private/). js/lock.js does its saving and opening. */
+var LOCKED=!!window.CS_PRIVATE,KEY=LOCKED?'classroom-setup-private-v1':'classroom-setup-v1',DB;
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
-DB=Object.assign({rooms:[],custom:[],edits:{},prefs:{},gone:{}},lsGet(KEY,{}));
+DB=Object.assign({rooms:[],custom:[],edits:{},prefs:{},gone:{}},LOCKED?{}:lsGet(KEY,{}));
 if(!DB.prefs.code)DB.prefs.code=uid('cs-')+Math.random().toString(36).slice(2,10);
 function flag(t){var s=$('#saved');if(s)s.textContent=t}
-function persist(){if(lsSet(KEY,DB)){flag(api()?'Saving':'Saved in this browser');return true}flag('Not saved');toast('This browser is out of space. Remove some uploaded photos or old rooms.');return false}
+function store(){return LOCKED?LOCK.save():lsSet(KEY,DB)}
+/* the PIN version keeps its own place on the sheet, so the two never mix */
+function code(){return LOCKED?DB.prefs.code.slice(0,53)+'-locked':DB.prefs.code}
+function paused(){return !api()||(LOCKED&&LOCK.mismatch)}
+function persist(){if(LOCKED){flag('Saving');return LOCK.save()}if(store()){flag(api()?'Saving':'Saved in this browser');return true}flag('Not saved');toast('This browser is out of space. Remove some uploaded photos or old rooms.');return false}
 function api(){return DB.prefs.api||CFG.api||''}
 function call(fn,args){return fetch(api(),{method:'POST',body:JSON.stringify({fn:fn,args:args})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.result})}
 var syncT={},prefT;
 function saveRoom(room){room.updated=new Date().toISOString();var i=DB.rooms.findIndex(function(r){return r.id===room.id});if(i<0)DB.rooms.unshift(room);else DB.rooms[i]=room;persist();pushRoom(room)}
-function pushRoom(room){if(!api())return;clearTimeout(syncT[room.id]);syncT[room.id]=setTimeout(function(){call('saveRoom',[DB.prefs.code,room]).then(function(){flag('Saved to your sheet')}).catch(function(e){flag('Saved here, sheet not reached')})},1500)}
-function saveBank(){DB.bankUpdated=new Date().toISOString();persist();if(!api())return;clearTimeout(prefT);prefT=setTimeout(function(){call('saveBank',[DB.prefs.code,{custom:DB.custom,edits:DB.edits,updated:DB.bankUpdated}]).then(function(){flag('Saved to your sheet')}).catch(function(){flag('Saved here, sheet not reached')})},1500)}
-function delRoom(id){DB.rooms=DB.rooms.filter(function(r){return r.id!==id});DB.gone[id]=1;persist();if(api())call('deleteRoom',[DB.prefs.code,id]).catch(function(){})}
-function pull(done){if(!api())return;flag('Checking your sheet');call('pull',[DB.prefs.code]).then(function(r){
+function pushRoom(room){if(paused())return;clearTimeout(syncT[room.id]);syncT[room.id]=setTimeout(function(){(LOCKED?LOCK.out(room,room.updated):Promise.resolve(room)).then(function(x){return call('saveRoom',[code(),x])}).then(function(){flag('Saved to your sheet')}).catch(function(e){flag('Saved here, sheet not reached')})},1500)}
+function saveBank(){DB.bankUpdated=new Date().toISOString();persist();if(paused())return;clearTimeout(prefT);prefT=setTimeout(function(){var b={custom:DB.custom,edits:DB.edits,updated:DB.bankUpdated};(LOCKED?LOCK.out(b,b.updated):Promise.resolve(b)).then(function(x){return call('saveBank',[code(),x])}).then(function(){flag('Saved to your sheet')}).catch(function(){flag('Saved here, sheet not reached')})},1500)}
+function delRoom(id){DB.rooms=DB.rooms.filter(function(r){return r.id!==id});DB.gone[id]=1;persist();if(api())call('deleteRoom',[code(),id]).catch(function(){})}
+function pull(done){if(!api())return;flag('Checking your sheet');call('pull',[code()]).then(function(r){return LOCKED?LOCK.incoming(r):r}).then(function(r){
  (r.rooms||[]).map(cleanRoom).filter(Boolean).forEach(function(x){if(DB.gone[x.id])return;var i=DB.rooms.findIndex(function(y){return y.id===x.id});if(i<0)DB.rooms.push(x);else if((x.updated||'')>(DB.rooms[i].updated||''))DB.rooms[i]=x});
  DB.rooms.forEach(function(x){var y=(r.rooms||[]).filter(function(z){return z.id===x.id})[0];if(!y||(y.updated||'')<(x.updated||''))pushRoom(x)});
  if(r.bank&&(r.bank.updated||'')>(DB.bankUpdated||'')){DB.custom=(r.bank.custom||[]).map(cleanItem).filter(Boolean);DB.edits={};Object.keys(r.bank.edits||{}).forEach(function(k){var e=r.bank.edits[k],o={};if(!e)return;if(e.n)o.n=txt(e.n);['w','d','h'].forEach(function(q){if(e[q]!=null)o[q]=num(e[q],0,1200,24)});if(e.img)o.img=pic(e.img);if(e.hide)o.hide=1;DB.edits[id_(k)]=o});DB.bankUpdated=r.bank.updated}else if(DB.bankUpdated)saveBank();
- lsSet(KEY,DB);flag('Saved to your sheet');if(done)done()}).catch(function(){flag('Saved here, sheet not reached')})}
+ store();flag('Saved to your sheet');if(done)done()}).catch(function(e){if(LOCKED&&e.locked)return LOCK.wrongPin(e.locked,function(){pull(done)});flag('Saved here, sheet not reached')})}
 /* anything that came from a link or a sheet is checked before it is drawn */
 function hex(c,d){return /^#[0-9a-f]{6}$/i.test(c)?c:d}
 function link(u){return /^https?:\/\//i.test(u||'')?String(u).slice(0,900):''}

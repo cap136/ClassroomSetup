@@ -4,6 +4,8 @@ Draw a classroom to scale, add real furniture, plan each space, and check that e
 
 Site: https://cap136.github.io/ClassroomSetup/
 
+PIN version: https://cap136.github.io/ClassroomSetup/private/
+
 ## What it does
 
 - **Quick setup:** room size and shape, doors, windows, outlets, internet jacks, whiteboards and sinks for each wall, plus a starting furniture layout. Makes the room to scale.
@@ -35,6 +37,18 @@ Makes a phone and a computer match.
 
 Use the same sync code (Settings) on each device. Keep student names and information out of room notes.
 
+## PIN version (`private/`)
+
+Same planner, same code, but nothing shows until the PIN is typed.
+
+- Rooms, notes, photos and the item bank are scrambled (AES-GCM, key made from the PIN) before they are saved, shared, backed up or sent to a sheet. The PIN is not saved anywhere and is not in this repo.
+- There is no reset. A forgotten PIN means the locked rooms cannot be opened.
+- Share links and backup files open only with the PIN they were made with.
+- Locks on close, on refresh, with the Lock button, and after 15 minutes without use (change it in Settings).
+- Each device keeps its own locked rooms. To match a phone and a computer, connect a sheet and use the same sync code and PIN on both.
+- A short PIN can be guessed by someone who has a locked file or link and time to try. Use a longer mix for anything sensitive.
+- Rooms in the regular version are separate and not locked until they are moved over.
+
 ## Files
 
 | File | What it holds |
@@ -47,5 +61,7 @@ Use the same sync code (Settings) on each device. Keep student names and informa
 | `js/sections.js` | Adding and removing sections |
 | `js/setup.js` | Quick setup and room checks |
 | `js/editor.js` | The room editor |
+| `js/lock.js` | PIN screen, locking and unlocking (PIN version only) |
+| `private/index.html` | The PIN version's page |
 | `js/app.js` | Pages, item finder, printing, sharing |
 | `connect/classroom-connect.gs` | Google Sheet backend |
