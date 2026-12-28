@@ -63,9 +63,12 @@ function paths(room,wide){
  return {way:way,seen:seen,nx:nx,ny:ny,C:C,b:b,near:function(e,dist){var q=box(e);for(var j=Math.max(0,Math.floor((q.y-dist-b.y)/C));j<Math.min(ny,(q.y1+dist-b.y)/C);j++)for(var i=Math.max(0,Math.floor((q.x-dist-b.x)/C));i<Math.min(nx,(q.x1+dist-b.x)/C);i++)if(seen[j*nx+i])return true;return false}}}
 function pathSVG(p){var d='',i,j,s;for(j=0;j<p.ny;j++){s=-1;for(i=0;i<=p.nx;i++){var v=i<p.nx&&p.way[j*p.nx+i];if(v&&s<0)s=i;if(!v&&s>=0){d+='M'+(p.b.x+s*p.C)+' '+(p.b.y+j*p.C)+'h'+((i-s)*p.C)+'v'+(p.C+.2)+'h'+(-(i-s)*p.C)+'z';s=-1}}}return '<path d="'+d+'" fill="#54b98a" fill-opacity=".3" pointer-events="none"/>'}
 function checkRoom(room){
+ /* things in one small group may overlap (chair under desk); sharing a whole grouped space does not excuse it */
+ var zoned={};room.els.forEach(function(e){if(e.k==='area')(e.gs||[]).concat(e.g||[]).forEach(function(g){zoned[g]=1})});function together(a,b){var B=(b.gs||[]).concat(b.g||[]);return (a.gs||[]).concat(a.g||[]).some(function(g){return !zoned[g]&&B.indexOf(g)>=0})}
+
  var out=[],S=room.els.filter(solid),doors=room.els.filter(function(e){return e.k==='door'});function nm(e){return nameOf(e)||'Item'}
  function add(lvl,t,ids){var o=out.filter(function(x){return x.t===t})[0];if(o){o.c++;o.ids=o.ids.concat(ids)}else out.push({l:lvl,t:t,ids:ids,c:1})}
- S.forEach(function(a,i){for(var j=i+1;j<S.length;j++){var b=S[j];if((a.g&&a.g===b.g)||(SEAT[a.s]&&TOP[b.s])||(SEAT[b.s]&&TOP[a.s]))continue;if(sat(a,b,1.5))add(1,nm(a)+' and '+nm(b)+' overlap',[a.id,b.id])}
+ S.forEach(function(a,i){for(var j=i+1;j<S.length;j++){var b=S[j];if(together(a,b)||(SEAT[a.s]&&TOP[b.s])||(SEAT[b.s]&&TOP[a.s]))continue;if(sat(a,b,1.5))add(1,nm(a)+' and '+nm(b)+' overlap',[a.id,b.id])}
   if(corners(a).some(function(c){return !inPoly(room.poly,c[0],c[1])&&nearWall(room.poly,c[0],c[1]).dist>1}))add(1,nm(a)+' goes past the wall',[a.id])});
  doors.forEach(function(d){var c=loc2w(d,0,d.w/2),z={k:'item',x:c[0],y:c[1],w:d.w,d:d.w,r:d.r};S.forEach(function(e){if(sat(z,e,2))add(1,nm(e)+' is in the way of a door',[e.id,d.id])});
   room.els.forEach(function(l){if(l.k==='line'&&(l.sub==='cord'||l.sub==='net'))for(var i=1;i<l.pts.length;i++)for(var t=0;t<=1;t+=.05){var p=w2loc(z,l.pts[i-1][0]+(l.pts[i][0]-l.pts[i-1][0])*t,l.pts[i-1][1]+(l.pts[i][1]-l.pts[i-1][1])*t);if(Math.abs(p[0])<z.w/2-1&&Math.abs(p[1])<z.d/2-1){add(1,'A cord crosses a doorway',[l.id]);return}}})});

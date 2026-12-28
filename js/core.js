@@ -50,7 +50,7 @@ var KINDS={item:1,door:1,window:1,outlet:1,flooroutlet:1,data:1,'switch':1,phone
 function cleanEl(e){if(!e||!KINDS[e.k])return null;var o={id:id_(e.id),k:e.k};
  if(e.k==='line'||e.k==='area'){o.pts=pts_(e.pts);if(o.pts.length<2)return null;o.n=txt(e.n);o.c=hex(e.c,'#4f8f7a');o.note=txt(e.note,4000);if(e.k==='line'){o.sub=/^(wall|bound|cord|net)$/.test(e.sub)?e.sub:'bound'}else o.mats=(Array.isArray(e.mats)?e.mats:[]).slice(0,200).map(function(m){return {t:txt(m&&m.t),ok:m&&m.ok?1:0}})}
  else{o=Object.assign(cleanItem(e),{k:e.k,x:num(e.x,-6000,6000,0),y:num(e.y,-6000,6000,0),r:num(e.r,-720,720,0),note:txt(e.note,4000),bn:txt(e.bn)});delete o.cat;if(e.n==null)delete o.n;if(e.b)o.b=id_(e.b);if(e.wi!=null&&e.wi>=0){o.wi=Math.round(num(e.wi,0,200,0));o.wf=num(e.wf,-6000,6000,0)}['flip','out','dbl','nodoor','pic'].forEach(function(k){if(e[k])o[k]=1});if(e.st==='need'||e.st==='ordered')o.st=e.st;if(e.k==='text')o.fs=num(e.fs,2,80,9)}
- if(e.g)o.g=id_(e.g);if(e.lock)o.lock=1;return o}
+ if(e.g)o.g=id_(e.g);if(e.g&&Array.isArray(e.gs)&&e.gs.length)o.gs=e.gs.slice(-5).map(id_);if(e.lock)o.lock=1;return o}
 function cleanRoom(r){if(!r||!Array.isArray(r.poly)||r.poly.length<3)return null;return {id:id_(r.id),name:txt(r.name,120)||'My classroom',updated:txt(r.updated,40),floor:hex(r.floor,'#fdfbf4'),ceil:num(r.ceil,0,400,0),note:txt(r.note,4000),poly:orient(pts_(r.poly)),els:(Array.isArray(r.els)?r.els:[]).slice(0,1500).map(cleanEl).filter(Boolean)}}
 /* ---------- bank ---------- */
 function bank(){return DB.custom.concat(STARTER).map(function(b){var e=DB.edits[b.id];return e?Object.assign({},b,e):b}).filter(function(b){return !b.hide})}
