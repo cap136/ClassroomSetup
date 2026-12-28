@@ -6,7 +6,7 @@ function openEditor(id){
  var E=ED={room:room,sel:[],tool:'select',V:{x:0,y:0,z:2},undo:[],redo:[],last:JSON.stringify(room),focus:null,way:null,draft:null,multi:false,walls:false,cid:(DB.prefs.lastBox||{}).open};
  document.body.classList.add('editing');
  $('#main').innerHTML='<div class="ed"><div class="etop"><button data-a="back" class="alt">All rooms</button><input id="rname" aria-label="Room name" value="'+esc(room.name)+'"><div class="ur"><button data-a="undo" title="Undo the last change">Undo</button><button data-a="redo" title="Put it back">Redo</button></div><div class="tb" role="toolbar">'+
-  '<button data-a="additems" class="pri only-m">Add items</button><button data-t="select">Select</button><button data-t="pan">Move view</button><button data-a="multi" title="Tap several things to select them together">Select several</button><button data-m="group">Group</button><button data-m="draw">Draw</button><button data-t="text">Text</button><button data-t="measure">Measure</button><button data-a="walls">Room walls</button><button data-m="show">Show</button><span class="sp"></span><button data-m="hist">History</button><span class="sp"></span><button data-a="check">Check room</button><button data-a="list">Item list</button><button data-m="print">Print</button><button data-a="share">Share</button></div></div>'+
+  '<button data-a="additems" class="pri only-m">Add items</button><button data-t="select">Select</button><button data-t="pan" title="Drag anywhere to move the view without moving furniture. Or hold the space bar and drag.">Move view</button><button data-a="multi" title="Tap several things, or drag a box around them. Shift and drag also draws a box.">Select several</button><button data-m="group">Group</button><button data-m="draw">Draw</button><button data-t="text">Text</button><button data-t="measure">Measure</button><button data-a="walls">Room walls</button><button data-m="show">Show</button><span class="sp"></span><button data-m="hist">History</button><span class="sp"></span><button data-a="check">Check room</button><button data-a="list">Item list</button><button data-m="print">Print</button><button data-a="share">Share</button></div></div>'+
   '<div class="ebody"><aside id="side"></aside><div class="stage"><svg id="cv" tabindex="0" aria-label="Room plan" font-family="Nunito,sans-serif"></svg><div id="mini"></div><div id="hint"></div><div id="focusbar"></div><div class="zoom"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button><button data-a="fit">Fit</button></div></div></div></div>';
  var cv=$('#cv'),stage=$('.stage');
  function el(i){return room.els.filter(function(e){return e.id===i})[0]}
@@ -96,9 +96,9 @@ function openEditor(id){
   if(E.focus&&e.wi==null)setLv(e,lv(el(E.focus)));
   room.els.push(e);E.sel=[e.id];setTool('select');commit('Add '+b.n);boxDraw();if(innerWidth<=820)$('#side').classList.remove('open')};
  E.dropAt=function(b,ev){var r=cv.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return false;E.add(b,W(ev));return true};
- var HINT={pan:'Drag to move the view. Pinch or use + and − to zoom.',text:'Tap where the words should go.',measure:'Drag from one spot to another to measure.',wall:'Tap each corner of the wall or divider. Tap Done when finished.',bound:'Tap each point of the boundary, like floor tape. Tap Done when finished.',area:'Drag a box for the space, or tap each corner and then tap Done.',cord:'Tap the outlet, then each bend, then what it plugs into. Tap Done.',net:'Tap the jack, then each bend, then what it plugs into. Tap Done.',shape:'Tap each corner of your shape, or drag a box. Tap Done.'};
+ var HINT={pan:'Drag anywhere, even on top of furniture, to move the view. Nothing in the room will move.',text:'Tap where the words should go.',measure:'Drag from one spot to another to measure.',wall:'Tap each corner of the wall or divider. Tap Done when finished.',bound:'Tap each point of the boundary, like floor tape. Tap Done when finished.',area:'Drag a box for the space, or tap each corner and then tap Done.',cord:'Tap the outlet, then each bend, then what it plugs into. Tap Done.',net:'Tap the jack, then each bend, then what it plugs into. Tap Done.',shape:'Tap each corner of your shape, or drag a box. Tap Done.'};
  function setTool(t){E.tool=t;E.draft=null;if(t!=='select'){E.sel=[];closeBox();E.walls=false}cv.dataset.tool=t;hint();btns();render()}
- function hint(){var t=E.walls?'Drag a whole wall or a corner. Double-tap a wall to add a corner, or double-tap a corner to remove it. Tap a wall’s length to type the exact size.':E.multi?'Tap each thing to add it to the selection, or drag a box around them. Then tap Group to keep them together.':HINT[E.tool]||'';$('#hint').innerHTML=t?'<span>'+t+'</span>'+(E.draft&&E.draft.pts.length?'<button data-a="draftback">Back one</button>':'')+'<button data-a="done" class="pri">Done</button>':'';$('#hint').className=t?'on':''}
+ function hint(){cv.classList.toggle('multi',!!E.multi);var t=E.walls?'Drag a whole wall or a corner. Double-tap a wall to add a corner, or double-tap a corner to remove it. Tap a wall’s length to type the exact size.':E.multi?'Tap each thing to add it to the selection, or drag a box around them. Then tap Group to keep them together.':HINT[E.tool]||'';$('#hint').innerHTML=t?'<span>'+t+'</span>'+(E.draft&&E.draft.pts.length?'<button data-a="draftback">Back one</button>':'')+'<button data-a="done" class="pri">Done</button>':'';$('#hint').className=t?'on':''}
  function ortho(p,q,ev,px){if(px){if(Math.abs(q[0]-p[0])*E.V.z<9)return [p[0],q[1]];if(Math.abs(q[1]-p[1])*E.V.z<9)return [q[0],p[1]];return q}var dx=q[0]-p[0],dy=q[1]-p[1],a=Math.atan2(dy,dx)*180/Math.PI,n=Math.round(a/45)*45,L=Math.hypot(dx,dy);if(Math.abs(a-n)<(ev&&ev.shiftKey?23:7)){if(n%90===0)return n%180===0?[q[0],p[1]]:[p[0],q[1]];var k=Math.max(Math.abs(dx),Math.abs(dy));return [p[0]+k*Math.sign(dx),p[1]+k*Math.sign(dy)]}return q}
  function ptSnap(p){var best=null,z=E.V.z;if(E.tool==='cord'||E.tool==='net')room.els.forEach(function(e){if(FEAT[e.k]&&e.k!=='door'&&e.k!=='window'){var q=loc2w(e,0,e.k==='flooroutlet'?0:3),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d*z<18&&(!best||d<best.d))best={d:d,p:q}}});if(best)return best.p;var n=nearWall(room.poly,p[0],p[1]);if(n.dist*z<9)return [r1(n.s.a[0]+n.s.ux*n.t),r1(n.s.a[1]+n.s.uy*n.t)];return [snap(p[0]),snap(p[1])]}
  function finish(){var d=E.draft,t=E.tool;if(!d||!(d.rect||d.pts.length)){E.walls=false;E.multi=false;return setTool('select')}
@@ -117,7 +117,7 @@ function openEditor(id){
   try{cv.setPointerCapture(ev.pointerId)}catch(x){}
   var w=W(ev),t=ev.target,q=function(a){var n=t.closest&&t.closest('['+a+']');return n&&cv.contains(n)?n:null},n;
   function start(o){drag=Object.assign({sx:ev.clientX,sy:ev.clientY,w:w,snap0:JSON.stringify(room),moved:false},o)}
-  if(E.tool==='pan'||ev.button===1)return start({t:'pan',v:clone(E.V)});
+  if(E.tool==='pan'||E.space||ev.button===1)return start({t:'pan',v:clone(E.V)});
   if(E.tool==='measure'){var p=ptSnap(w);E.draft={pts:[p],cur:p};return start({t:'measure'})}
   if(E.tool==='text')return start({t:'text'});
   if(E.tool!=='select'){return start({t:'draw'})}
@@ -128,10 +128,11 @@ function openEditor(id){
   if(n=q('data-side'))return start({t:'side',i:+n.dataset.side});
   if(n=q('data-pmid'))return start({t:'pmid',i:+n.dataset.pmid});
   var g=q('data-id')||q('data-lb');if(g){var i=g.dataset.id||g.dataset.lb,e=el(i);if(e){var was=E.sel.indexOf(i)>=0,mate=idsOf(mates(e));
-    if(E.focus===i&&!g.dataset.lb){return start(E.touch?{t:'pan',v:clone(E.V),tap:i}:{t:'band'})}
+    if(E.focus===i&&!g.dataset.lb){return start(boxing(ev)?{t:'band'}:{t:'pan',v:clone(E.V),tap:i})}
     return start({t:'move',i:i,was:was,mate:mate,add:ev.shiftKey||ev.metaKey||ev.ctrlKey||E.multi,lb:!!g.dataset.lb})}}
-  start(E.touch&&!E.multi?{t:'pan',v:clone(E.V),clear:1}:{t:'band'})});
- function cancelDrag(){if(drag&&drag.moved&&drag.t!=='pan'&&drag.t!=='band'&&drag.t!=='measure'&&drag.t!=='draw'){var o=JSON.parse(drag.snap0);room.els=o.els;room.poly=o.poly}drag=null;E.drag=null;E.band=null;E.guides=null;render()}
+  start(boxing(ev)?{t:'band'}:{t:'pan',v:clone(E.V),clear:1})});
+ function boxing(ev){return E.multi||(ev.shiftKey&&!E.touch)}
+ function cancelDrag(){if(drag&&drag.moved&&drag.t!=='pan'&&drag.t!=='band'&&drag.t!=='measure'&&drag.t!=='draw'){var o=JSON.parse(drag.snap0);room.els=o.els;room.poly=o.poly}drag=null;cv.classList.remove('panning');E.drag=null;E.band=null;E.guides=null;render()}
  cv.addEventListener('pointermove',function(ev){
   if(ptr[ev.pointerId])ptr[ev.pointerId]=[ev.clientX,ev.clientY];
   if(pinch){var ids=Object.keys(ptr);if(ids.length<2)return;var a=ptr[ids[0]],b=ptr[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,r=cv.getBoundingClientRect();E.V.x-=(x-pinch.x)/E.V.z;E.V.y-=(y-pinch.y)/E.V.z;zoom(d/pinch.d,x-r.left,y-r.top);pinch={d:d,x:x,y:y};return}
@@ -139,11 +140,12 @@ function openEditor(id){
   if(!drag){if(E.draft&&E.draft.pts.length&&E.tool!=='measure'){E.draft.cur=ortho(E.draft.pts[E.draft.pts.length-1],ptSnap(w),ev);render()}return}
   var dx=ev.clientX-drag.sx,dy=ev.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)<(E.touch?8:4))return;
   if(!drag.moved){drag.moved=true;if(drag.t==='move'){if(E.touch&&!drag.was&&!drag.add){drag.t='pan';drag.v=clone(E.V)}else{if(!drag.was)E.sel=drag.add?E.sel.concat(drag.mate):drag.mate;begin()}}
+   if(drag.t==='wlen'){drag.t='pan';drag.v=clone(E.V)}
    if(drag.t==='side')sideStart();
    if(drag.t==='pmid'){var e=S()[0],p=e.pts[drag.i],q=e.pts[(drag.i+1)%e.pts.length];e.pts.splice(drag.i+1,0,[(p[0]+q[0])/2,(p[1]+q[1])/2]);drag.i++;drag.t='pt'}
    if(drag.t==='corner')drag.fr=room.els.filter(function(e){return e.wi!=null}).map(function(e){return [e,e.wf/seg(room.poly,e.wi).L]})}
   E.drag=drag.t;E.guides=null;
-  if(drag.t==='pan'){E.V.x=drag.v.x-dx/E.V.z;E.V.y=drag.v.y-dy/E.V.z}
+  if(drag.t==='pan'){cv.classList.add('panning');E.V.x=drag.v.x-dx/E.V.z;E.V.y=drag.v.y-dy/E.V.z}
   else if(drag.t==='band')E.band=[drag.w[0],drag.w[1],w[0],w[1]];
   else if(drag.t==='measure')E.draft.cur=ortho(E.draft.pts[0],ptSnap(w),ev);
   else if(drag.t==='draw'){var s0=ptSnap(drag.w),s1=ptSnap(w);if(!E.draft||!E.draft.pts.length||E.draft.free){if(E.tool==='area'||E.tool==='shape')E.draft={pts:[],rect:[Math.min(s0[0],s1[0]),Math.min(s0[1],s1[1]),Math.max(s0[0],s1[0]),Math.max(s0[1],s1[1])],free:1};else E.draft={pts:[s0],cur:ortho(s0,s1,ev),free:1}}else E.draft.cur=ortho(E.draft.pts[E.draft.pts.length-1],s1,ev)}
@@ -191,7 +193,7 @@ function openEditor(id){
   var l=w2loc(o,w[0],w[1]),nw2=o.w,nd=o.d;if(h[1])nw2=Math.max(1,snap(h[1]*l[0]+o.w/2));if(h[2])nd=Math.max(1,snap(h[2]*l[1]+o.d/2));if(ev.shiftKey&&h[1]&&h[2]){var k=Math.max(nw2/o.w,nd/o.d);nw2=o.w*k;nd=o.d*k}
   e.w=nw2;e.d=nd;var c=loc2w(o,h[1]*(nw2-o.w)/2,h[2]*(nd-o.d)/2);e.x=r1(c[0]);e.y=r1(c[1])}
  function up(ev){
-  delete ptr[ev.pointerId];if(pinch){if(Object.keys(ptr).length<2)pinch=null;return}if(!drag)return;var d=drag,w=W(ev);drag=null;E.drag=null;E.guides=null;
+  delete ptr[ev.pointerId];if(pinch){if(Object.keys(ptr).length<2)pinch=null;return}if(!drag)return;var d=drag,w=W(ev);drag=null;cv.classList.remove('panning');E.drag=null;E.guides=null;
   if(!d.moved){tap(d,w,ev);return}
   if(d.t==='band'){var q=E.band;E.band=null;var x0=Math.min(q[0],q[2]),x1=Math.max(q[0],q[2]),y0=Math.min(q[1],q[3]),y1=Math.max(q[1],q[3]),hit=room.els.filter(function(e){if(e.id===E.focus)return false;var b=box(e);if(e.k==='area')return b.x>=x0&&b.x1<=x1&&b.y>=y0&&b.y1<=y1;var m=mid(e);return m[0]>x0&&m[0]<x1&&m[1]>y0&&m[1]<y1}),all=[];hit.forEach(function(e){mates(e).forEach(function(x){if(all.indexOf(x.id)<0)all.push(x.id)})});hit=all;E.sel=(ev.shiftKey||E.multi)?E.sel.concat(hit.filter(function(i){return E.sel.indexOf(i)<0})):hit;boxDraw();render();return}
   if(d.t==='draw'){if(E.draft&&E.draft.free){finish()}else if(E.draft&&E.draft.cur){E.draft.pts.push(E.draft.cur);hint()}render();return}
@@ -315,11 +317,14 @@ function openEditor(id){
   if(m&&k.toLowerCase()==='d'&&s.length){ev.preventDefault();return act('copy')}if(m&&k.toLowerCase()==='c'&&s.length&&!String(getSelection())){E.clip=clone(s);return}if(m&&k.toLowerCase()==='v'&&E.clip){ev.preventDefault();return paste(E.clip,18,18)}
   if(m&&k.toLowerCase()==='g'&&s.length){ev.preventDefault();return act(ev.shiftKey?'ungroup':'group')}
   if(m&&k.toLowerCase()==='a'){ev.preventDefault();E.sel=room.els.filter(function(e){return !FEAT[e.k]}).map(function(e){return e.id});boxDraw();return render()}if(m)return;
+  if(k===' '){if(ev.target.tagName==='BUTTON')return;ev.preventDefault();E.space=true;cv.classList.add('space');return}
   if(k==='Escape'){closeMenu();if(E.draft&&E.draft.pts.length&&E.tool!=='measure')return finish();if(E.tool!=='select'||E.walls||E.multi){E.walls=false;E.multi=false;E.draft=null;return setTool('select')}E.sel=[];closeBox();return render()}
   if(k==='Enter'&&E.draft)return finish();if((k==='Delete'||k==='Backspace')&&s.length){ev.preventDefault();return act('del')}
   if(k==='r'&&s.length){turn(s,ev.shiftKey?45:90);return commit('Turn')}if(k==='+'||k==='=')return zoom(1.2);if(k==='-')return zoom(1/1.2);
-  var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(d&&s.length){ev.preventDefault();var q=ev.shiftKey?12:1;(DB.prefs.carry!==0?carry(s):s).forEach(function(e){if(e.lock)return;if(e.wi!=null){e.wf+=(d[0]*seg(room.poly,e.wi).ux+d[1]*seg(room.poly,e.wi).uy)*q;onWall(room,e)}else shift(e,d[0]*q,d[1]*q)});commit('Nudge')}}
+  var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(d&&!s.length){ev.preventDefault();E.V.x+=d[0]*60/E.V.z;E.V.y+=d[1]*60/E.V.z;return render()}if(d){ev.preventDefault();var q=ev.shiftKey?12:1;(DB.prefs.carry!==0?carry(s):s).forEach(function(e){if(e.lock)return;if(e.wi!=null){e.wf+=(d[0]*seg(room.poly,e.wi).ux+d[1]*seg(room.poly,e.wi).uy)*q;onWall(room,e)}else shift(e,d[0]*q,d[1]*q)});commit('Nudge')}}
  document.addEventListener('keydown',key);
+ function unspace(ev){if(ED!==E){document.removeEventListener('keyup',unspace);return window.removeEventListener('blur',unspace)}if(ev.type==='blur'||ev.key===' '){E.space=false;cv.classList.remove('space')}}
+ document.addEventListener('keyup',unspace);window.addEventListener('blur',unspace);
  var ro=new ResizeObserver(function(){if(ED!==E)return ro.disconnect();if(!E.fitted&&stage.clientWidth>50){E.fitted=1;fit()}else render()});ro.observe(stage);
  E.close=function(){closeMenu();closeBox();document.body.classList.remove('editing');ED=null};
  drawSide();btns();hint();
