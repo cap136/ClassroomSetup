@@ -1,0 +1,46 @@
+# Classroom Setup
+
+Draw a classroom to scale, add real furniture, plan each space, and check that everyone can get around.
+
+Site: https://cap136.github.io/ClassroomSetup/
+
+## What it does
+
+- **Quick setup:** room size and shape, doors, windows, outlets, internet jacks, whiteboards and sinks for each wall, plus a starting furniture layout. Makes the room to scale.
+- **Item bank:** common classroom items. Branded items use the size on the linked listing (checked December 2026). Items marked "Common size" are typical sizes, not one product. Names, sizes and pictures can be changed right on the card.
+- **Add by link:** paste a product link and the site reads the name, picture and size. If the page has no size it uses a common size and a generic shape, and says so.
+- **Search stores:** School Outlet, Flash Furniture, ECR4Kids and Guidecraft (change the list in `config.js`). Also has shortcuts for used and school surplus listings.
+- **Create:** 40 shapes, or draw your own on the plan. Add a photo and measurements.
+- **Grab button** (Settings): a bookmark that sends any store page to the site, for stores that block page readers.
+- **Room editor:** drag, resize, turn, rename in place, color, group, line up, lock, copy, undo with history. Draw spaces, boundary lines, walls, power cords and internet cables. Tap a wall's length to type its exact size.
+- **Spaces:** open one part of the room to plan its items, materials checklist and notes, and print it on its own page.
+- **Check room:** overlaps, blocked doors and outlets, cords across doorways, and where a 3 ft wide path reaches. A planning help, not an official ADA or fire inspection.
+
+## Saving
+
+Rooms save in the browser. **Share** makes a link that carries a whole room to another device or person. Settings has a backup file.
+
+### Connect a Google Sheet
+
+Makes a phone and a computer match.
+
+1. Make a Google Sheet named **Classroom Setup**. Extensions, Apps Script. Paste [`connect/classroom-connect.gs`](connect/classroom-connect.gs) as Code.gs.
+2. Run **setup** once and allow it.
+3. Deploy, New deployment, Web app. Execute as **Me**, Who has access **Anyone**. Copy the Web app URL.
+4. Put it in `config.js` (`api: '...'`), or paste it in Settings on the site.
+
+Use the same sync code (Settings) on each device. Keep student names and information out of room notes.
+
+## Files
+
+| File | What it holds |
+| --- | --- |
+| `config.js` | Sheet link, page reader, store list |
+| `js/bank.js` | Starter items and sizes |
+| `js/shapes.js` | Top-view drawings |
+| `js/find.js` | Reads product pages and works out sizes |
+| `js/core.js` | Saving, sync, geometry, drawing a room |
+| `js/setup.js` | Quick setup and room checks |
+| `js/editor.js` | The room editor |
+| `js/app.js` | Pages, item finder, printing, sharing |
+| `connect/classroom-connect.gs` | Google Sheet backend |
