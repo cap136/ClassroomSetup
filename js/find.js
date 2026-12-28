@@ -56,9 +56,11 @@ function get(url,html){return timeout(fetch(CS_CONFIG.reader+url,{headers:html?{
 function ldFind(x,out){if(!x||typeof x!=='object')return out;if(Array.isArray(x)){x.forEach(function(y){ldFind(y,out)});return out}var t=x['@type'];if(t==='Product'||(Array.isArray(t)&&t.indexOf('Product')>=0)||t==='ProductGroup')out.push(x);Object.keys(x).forEach(function(k){if(k!=='review')ldFind(x[k],out)});return out}
 function first(x){if(Array.isArray(x))x=x[0];if(x&&typeof x==='object')x=x.url||x.contentUrl||x['@id'];return typeof x==='string'?x:''}
 function httpUrl(u,base){try{var x=new URL(u,base);return /^https?:$/.test(x.protocol)?x.href.replace(/^http:/,'https:'):''}catch(e){return ''}}
-function cleanTitle(t){return String(t||'').replace(/&amp;/g,'&').replace(/&quot;|&#34;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/\s*(\||–| - (?=[A-Z][\w.& ]+$)).*$/,'').replace(/\s+/g,' ').trim().slice(0,110)}
+function cleanTitle(t){return String(t||'').replace(/<[^>]+>|[®™]/g,'').replace(/&amp;/g,'&').replace(/&quot;|&#34;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/\s*(\||–| - (?=[A-Z][\w.& ]+$)).*$/,'').replace(/\s+/g,' ').trim().slice(0,110)}
 function build(o){/* o: url,title,desc,text,imgs,price,brand */
  var title=cleanTitle(o.title),sizes=parse([o.desc,o.text].filter(Boolean).join('\n'),o.title),g=guess(title+' '),top=sizes[0];
+ if(g.s==='table'){var dm=/kidney|horseshoe|trapezoid|half[- ]round/i.exec(o.desc||'');if(dm)g.s=guess(dm[0]).s}
+ if(top&&/^(chair|office)$/.test(g.s)){var hs=[],hr=/(seat\s+)?height\s*:?\s*(\d+(?:\.\d+)?)/gi,hm,hx=norm(o.text);while(hm=hr.exec(hx))if(!hm[1]&&+hm[2]<=48)hs.push(+hm[2]);if(hs.length)top.h=Math.max.apply(0,hs)}
  /* chairs list front-to-back as "length" */
  if(top&&/^(chair|office)$/.test(g.s)&&/length/.test(top.raw)&&top.w>top.d){var sw=top.w;top.w=top.d;top.d=sw}
  return {n:title||'New item',link:o.url||'',imgs:(o.imgs||[]).filter(Boolean),brand:norm(o.brand||'').trim().slice(0,40),price:o.price||'',sizes:sizes,found:!!(top&&top.w&&top.d),w:top&&top.w||g.w,d:top&&top.d||(top&&top.w&&g.s==='round'?top.w:g.d),h:top&&top.h||0,raw:top?top.raw:'',s:top&&top.round&&g.s==='table'?'round':g.s,cat:g.cat};
