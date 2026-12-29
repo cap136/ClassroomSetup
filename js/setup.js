@@ -48,7 +48,7 @@ function furnish(room,s){
 /* ---------- checks ---------- */
 function solid(e){return e.k==='item'&&!e.dt&&!FLOOR[e.s]&&!(e.s==='board'||e.s==='screen')&&!/^(strip|switch|printer)$/.test(e.s)&&e.d>=3}
 function sat(a,b,tol){var A=corners(a),B=corners(b);function ax(P,Q){for(var i=0;i<4;i++){var p=P[i],q=P[(i+1)%4],nx=-(q[1]-p[1]),ny=q[0]-p[0],L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;var a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;P.forEach(function(v){var d=v[0]*nx+v[1]*ny;a0=Math.min(a0,d);a1=Math.max(a1,d)});Q.forEach(function(v){var d=v[0]*nx+v[1]*ny;b0=Math.min(b0,d);b1=Math.max(b1,d)});if(a1<=b0+tol||b1<=a0+tol)return true}return false}return !(ax(A,B)||ax(B,A))}
-var SEAT={chair:1,stool:1,office:1,bean:1,cushion:1},TOP={table:1,round:1,kidney:1,horseshoe:1,trap:1,half:1,desk:1,tdesk:1,compdesk:1,carrel:1,hex:1,ell:1,poly:1,tub:1};
+var SEAT={chair:1,stool:1,office:1,bean:1,cushion:1},TOP={table:1,round:1,kidney:1,horseshoe:1,trap:1,half:1,desk:1,tdesk:1,compdesk:1,carrel:1,hex:1,ell:1,poly:1,tub:1,recep:1,bencht:1,stoolt:1,cubicle:1,register:1};
 function paths(room,wide){
  var C=3,b=bnd(room.poly),nx=Math.ceil(b.w/C),ny=Math.ceil(b.h/C),blk=new Uint8Array(nx*ny),i,j,k,s=room.els.filter(solid),wl=hostSegs(room);
  for(j=0;j<ny;j++)for(i=0;i<nx;i++)if(!inPoly(room.poly,b.x+(i+.5)*C,b.y+(j+.5)*C))blk[j*nx+i]=1;

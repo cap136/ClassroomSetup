@@ -146,7 +146,7 @@ function quickSpot(room,T,c){var b=bnd(room.poly),best=null,rs=room.els.filter(f
  ys.forEach(function(y){xs.forEach(function(x){var q={x:x,y:y,w:T.w,h:T.d};if(!fits(room,q)||rs.some(function(r){return x<r.x1-1&&x+T.w>r.x+1&&y<r.y1-1&&y+T.d>r.y+1})||clash(room,q,0))return;
   var side=[[x+T.w/2,y],[x+T.w,y+T.d/2],[x+T.w/2,y+T.d],[x,y+T.d/2]].map(function(p){return nearWall(room.poly,p[0],p[1]).dist<2||rs.some(function(r){return p[0]>r.x-2&&p[0]<r.x1+2&&p[1]>r.y-2&&p[1]<r.y1+2})}),sc=Math.hypot(x+T.w/2-c[0],y+T.d/2-c[1])/100;side.forEach(function(f,i){if(f)sc+=bad.indexOf(i)>=0&&!T.pts?300:-40});if(!best||sc<best.sc)best={x:x,y:y,sc:sc}})});return best}
 /* ---------- the Build panel ---------- */
-var BT={rooms:'Rooms',walls:'Walls',doors:'Doors and windows',stairs:'Stairs',parts:'Structure',floors:'Floors'};
+var BT={rooms:'Rooms',walls:'Walls',doors:'Doors and windows',stairs:'Stairs',parts:'Structure',pub:'Public places',floors:'Floors'};
 function buildPanel(host,o){
  var tab=DB.prefs.btab;if(!BT[tab])tab='rooms';
  host.innerHTML='<div class="btabs" role="tablist">'+Object.keys(BT).map(function(k){return '<button data-bt="'+k+'">'+BT[k]+'</button>'}).join('')+'</div><div class="bbody"></div>';var B=$('.bbody',host);
@@ -160,6 +160,7 @@ function buildPanel(host,o){
   if(tab==='doors')h='<p class="meta">Pick a room first to put a door on it, or drag a door onto any wall.</p>'+tiles(bankTiles(function(b){return b.k==='door'||b.k==='window'}));
   if(tab==='stairs')h=tiles(bankTiles(function(b){return b.cat==='Stairs and ramps'}))+'<p class="meta">Drag the end of a staircase to add or remove steps. The arrow points up.</p>';
   if(tab==='parts')h=['Building parts','Barn and farm','Kitchen and bath'].map(function(c){return '<h3>'+c+'</h3>'+tiles(bankTiles(function(b){return b.cat===c||(c==='Building parts'&&/^(col|heat|closet)$/.test(b.id))}))}).join('');
+  if(tab==='pub')h=PUBCATS.concat('Access and safety').map(function(c){return '<h3>'+c+'</h3>'+tiles(bankTiles(function(b){return b.cat===c}))}).join('');
   if(tab==='floors')h='<p class="meta">Pick a room or space first to change just that floor. With nothing picked, the whole floor changes.</p><div class="tiles">'+['plain'].concat(Object.keys(FLOORS)).map(function(k){var f=FLOORS[k];return '<button class="tile fl" data-fp="'+(f?k:'')+'"><span class="tt"><svg viewBox="0 0 72 48" preserveAspectRatio="xMidYMid slice"><defs>'+(f?floorDefs('sw',[k]):'')+'</defs><rect width="72" height="48" fill="'+(f?'url(#sw-'+k+')':'#fdfbf4')+'"/></svg></span><b>'+(f?f[0]:'Plain')+'</b></button>'}).join('')+'</div>';
   B.innerHTML=h;
   $$('[data-tool]',B).forEach(function(b){b.onclick=function(){o.tool(b.dataset.tool)}});$$('[data-act]',B).forEach(function(b){b.onclick=function(){o.act(b.dataset.act)}});$$('[data-fp]',B).forEach(function(b){b.onclick=function(){o.floor(b.dataset.fp)}});
