@@ -93,3 +93,4 @@ body.editing{height:100vh;height:100dvh;display:flex;flex-direction:column;overf
 .tool{justify-content:flex-start;text-align:left;margin-bottom:7px;padding:6px 10px;gap:10px}.tool svg{width:58px;height:34px;flex:none}.tool b{display:block;line-height:1.2}.tool small{display:block;color:var(--mut);font-weight:700;font-size:12.5px}
 #cv:is([data-tool=wroom],[data-tool=half],[data-tool=fence]),#cv:is([data-tool=wroom],[data-tool=half],[data-tool=fence]) *{cursor:crosshair}
 #mini button{flex:none}
+#cv.still:not([data-tool=pan]),#cv.still:not([data-tool=pan]) *{cursor:crosshair}
