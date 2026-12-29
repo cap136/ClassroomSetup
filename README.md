@@ -19,7 +19,7 @@ PIN version: https://cap136.github.io/ClassroomSetup/private/
 - **Moving the view:** drag empty floor to slide the plan any direction. Hold the space bar and drag (or use Move view) to slide it from on top of furniture. Shift and drag draws a selection box.
 - **Sides:** drag a whole side of a space, an item, or the room (Room walls) to resize. Double-tap a side to add a corner.
 - **Groups:** Group space ties a space to everything in it, so dragging any piece moves it all. The Group menu can do every space at once. Double-tap one piece to work on just that one. Small groups (desk and chair) stay together inside a grouped space.
-- **Spaces:** open one part of the room to plan its items, materials checklist and notes, and print it on its own page.
+- **Close-ups:** open one space (Close-ups button, or Open close-up on a space) to plan the small things in it: visuals, communication, sensory tools, calm tools, work bins and supplies. They show only in the close-up, never on the whole room. They move, turn, copy and delete with their space, and things sitting on a table move with the table. "Only show in the close-up" in an item's edit box switches any item either way. Each close-up also has its materials checklist and notes, and prints on its own page.
 - **Check room:** overlaps, blocked doors and outlets, cords across doorways, and where a 3 ft wide path reaches. A planning help, not an official ADA or fire inspection.
 
 ## Saving
@@ -57,6 +57,7 @@ Same planner, same code, but nothing shows until the PIN is typed.
 | `js/bank.js` | Starter items and sizes |
 | `js/shapes.js` | Top-view drawings |
 | `js/find.js` | Reads product pages and works out sizes |
+| `js/details.js` | Close-ups: the small item bank, drawings, and what moves with what |
 | `js/core.js` | Saving, sync, geometry, drawing a room |
 | `js/sections.js` | Adding and removing sections |
 | `js/setup.js` | Quick setup and room checks |

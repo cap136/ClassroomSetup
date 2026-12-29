@@ -46,7 +46,7 @@ function furnish(room,s){
   best.l.forEach(function(q){if(placed<n)unitAt(q[0],q[1])});if(placed<n)miss.push((n-placed)+' of '+n+' student seats')}
  room.els=spaces.concat(room.els);room._miss=miss}
 /* ---------- checks ---------- */
-function solid(e){return e.k==='item'&&!FLOOR[e.s]&&!(e.s==='board'||e.s==='screen')&&!/^(strip|switch|printer)$/.test(e.s)&&e.d>=3}
+function solid(e){return e.k==='item'&&!e.dt&&!FLOOR[e.s]&&!(e.s==='board'||e.s==='screen')&&!/^(strip|switch|printer)$/.test(e.s)&&e.d>=3}
 function sat(a,b,tol){var A=corners(a),B=corners(b);function ax(P,Q){for(var i=0;i<4;i++){var p=P[i],q=P[(i+1)%4],nx=-(q[1]-p[1]),ny=q[0]-p[0],L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;var a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;P.forEach(function(v){var d=v[0]*nx+v[1]*ny;a0=Math.min(a0,d);a1=Math.max(a1,d)});Q.forEach(function(v){var d=v[0]*nx+v[1]*ny;b0=Math.min(b0,d);b1=Math.max(b1,d)});if(a1<=b0+tol||b1<=a0+tol)return true}return false}return !(ax(A,B)||ax(B,A))}
 var SEAT={chair:1,stool:1,office:1,bean:1,cushion:1},TOP={table:1,round:1,kidney:1,horseshoe:1,trap:1,half:1,desk:1,tdesk:1,compdesk:1,carrel:1,hex:1,ell:1,poly:1,tub:1};
 function paths(room,wide){

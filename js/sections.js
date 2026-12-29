@@ -1,7 +1,7 @@
 /* Things made of repeating sections: lockers, cubbies, shelves, sensory tubs, carpets with squares.
    Size = edge + sections x the size of one section. One section is worked out from the real item in the bank,
    so a 5 section locker that is 48 in wide makes an 8 section one 76.8 in wide. */
-var SEC={shelf:['section','sections'],cubby:['section','sections'],tub:['tub','tubs'],ruggrid:['square across','squares across']};
+var SEC={shelf:['section','sections'],cubby:['section','sections'],tub:['tub','tubs'],ruggrid:['square across','squares across'],sched:['picture','pictures'],token:['token','tokens']};
 var SECMAX=40;
 function hasSecs(e,ax){return !!e&&(!e.k||e.k==='item')&&!!SEC[e.s]&&(ax!=='d'||e.s==='ruggrid')}
 function secN(e,ax){return ax==='d'?e.rows||5:e.cols||(e.s==='tub'?1:e.s==='ruggrid'?6:Math.max(2,Math.round(e.w/14)))}
