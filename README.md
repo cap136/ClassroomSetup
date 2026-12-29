@@ -15,6 +15,7 @@ PIN version: https://cap136.github.io/ClassroomSetup/private/
 - **Create:** 40 shapes, or draw your own on the plan. Add a photo and measurements.
 - **Grab button** (Settings): a bookmark that sends any store page to the site, for stores that block page readers.
 - **Room editor:** drag, resize, turn, rename in place, color, group, line up, lock, copy, undo with history. Draw spaces, boundary lines, walls, power cords and internet cables. Tap a wall's length to type its exact size.
+- **Build:** a build mode beside Furniture, with ready-made rooms (plain rooms, school, barn, house, lofts), walls, half walls, fences, doors and windows, stairs and ramps, posts, beams, barn and kitchen parts, and floors. Tap to drop one in an open spot or drag it onto the plan. Rooms have real walls: drag a side to stretch, and doors and windows slide along any inside or outside wall. Any space can turn its walls on or off in its edit box. Room sizes and stair steps are common starting points, not a building plan.
 - **Sections:** lockers, cubbies, shelves, tubs and carpets with squares can have any number of sections. Use + and −, type a number, or drag a side. The size and name are worked out from the real item. Turn off the drag setting on an item to stretch it instead.
 - **Moving the view:** drag empty floor to slide the plan any direction. Hold the space bar and drag (or use Move view) to slide it from on top of furniture. Shift and drag draws a selection box.
 - **Sides:** drag a whole side of a space, an item, or the room (Room walls) to resize. Double-tap a side to add a corner.
@@ -60,6 +61,7 @@ Same planner, same code, but nothing shows until the PIN is typed.
 | `js/details.js` | Close-ups: the small item bank, drawings, and what moves with what |
 | `js/core.js` | Saving, sync, geometry, drawing a room |
 | `js/sections.js` | Adding and removing sections |
+| `js/build.js` | Build mode: quick rooms, stairs, doors, parts, floors |
 | `js/setup.js` | Quick setup and room checks |
 | `js/editor.js` | The room editor |
 | `js/lock.js` | PIN screen, locking and unlocking (PIN version only) |

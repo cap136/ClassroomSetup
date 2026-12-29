@@ -86,3 +86,10 @@ body.editing{height:100vh;height:100dvh;display:flex;flex-direction:column;overf
 
 .seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:6px;background:#fff}.seg button{border:0;border-radius:0;min-height:42px;padding:4px 6px}.seg button.on{background:var(--yel)}
 #focusbar.on~.float:not(.dock):not(.small){max-height:calc(100% - 100px)}
+/* build mode */
+.btabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}.btabs button{padding:4px 4px;font-size:13px;min-height:40px;line-height:1.1}
+.bbody h3{font-size:16px;margin:14px 0 6px;color:var(--main)}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tile{flex-direction:column;gap:0;padding:6px;border:2px solid #b9c7be;border-radius:12px;background:#fff;touch-action:pan-y;user-select:none;-webkit-user-select:none;justify-content:flex-start;cursor:grab}.tile:hover{border-color:var(--line);background:#fffbe9}.tile b{line-height:1.15;font-size:13.5px;margin-top:4px}.tile small{color:var(--mut);font-weight:700;font-size:12px}
+.tt{display:grid;place-items:center;width:100%;height:84px;background:#f4f7f4;border-radius:8px;overflow:hidden}.tt svg{width:100%;height:84px;padding:3px}.tile.fl{cursor:pointer}.tile.fl .tt svg{padding:0}
+.tool{justify-content:flex-start;text-align:left;margin-bottom:7px;padding:6px 10px;gap:10px}.tool svg{width:58px;height:34px;flex:none}.tool b{display:block;line-height:1.2}.tool small{display:block;color:var(--mut);font-weight:700;font-size:12.5px}
+#cv:is([data-tool=wroom],[data-tool=half],[data-tool=fence]),#cv:is([data-tool=wroom],[data-tool=half],[data-tool=fence]) *{cursor:crosshair}
+#mini button{flex:none}

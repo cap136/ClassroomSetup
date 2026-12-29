@@ -22,7 +22,7 @@ function setSecs(room,e,ax,n,each){
  var o=clone(e),d=ax==='d',ea=each||secEach(e,ax),ed=secEdge(e,ax);n=Math.max(1,Math.min(SECMAX,Math.floor((1200-ed)/ea)||1,Math.round(n)));
  if(each)e[d?'sd':'sw']=r1(each);
  var v=r1(ed+n*ea);e[d?'d':'w']=v;e[d?'rows':'cols']=n;secRename(e,o);
- if(e.wi!=null){if(!d)e.wf=o.wf-o.w/2+v/2;onWall(room,e);return e.w<=seg(room.poly,e.wi).L+.5}
+ if(e.wi!=null){if(!d)e.wf=o.wf-o.w/2+v/2;onWall(room,e);return e.w<=segOf(room,e).L+.5}
  var diff=(v-(d?o.d:o.w))/2;
  function at(k){var p=d?loc2w(o,0,k*diff):loc2w(o,k*diff,0);e.x=r1(p[0]);e.y=r1(p[1]);var t=clone(e);t.w=Math.max(1,t.w-3);t.d=Math.max(1,t.d-3);return corners(t).every(function(q){return inPoly(room.poly,q[0],q[1])})}
  return at(1)||at(-1)||at(0)||(at(1),false)}

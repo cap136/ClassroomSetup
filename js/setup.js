@@ -20,7 +20,7 @@ function buildRoom(s){
   ['out','data'].forEach(function(k){for(i=0;i<q[k];i++){var e=fromBank(bankItem(k==='out'?'outlet':'data')),f=L*(i+1)/(q[k]+1)+(k==='data'?14:0);
    var hit=list.length&&room.els.filter(function(d){return d.wi===wi&&d.k==='door'&&Math.abs(d.wf-f)<d.w/2+8})[0];if(hit)f=hit.wf+hit.w/2+12+(k==='data'?10:0);e.wi=wi;e.wf=f;onWall(room,e);room.els.push(e)}})});
  furnish(room,s);return room}
-function clash(room,b,gap){return room.els.some(function(e){if(e.k==='area'||e.k==='line'||e.k==='text')return false;var q;if(e.k==='door'){var c=loc2w(e,-e.w/2,0),d=loc2w(e,e.w/2,e.w+8),x=loc2w(e,-e.w/2,e.w+8),y=loc2w(e,e.w/2,0);q=bnd([c,d,x,y])}else{if(FEAT[e.k])return false;q=box(e)}return b.x<q.x1+gap&&b.x+b.w>q.x-gap&&b.y<q.y1+gap&&b.y+b.h>q.y-gap})}
+function clash(room,b,gap){var n=3-gap;return hostSegs(room).some(function(g){for(var t=0;t<=g.L;t+=6){var x=g.a[0]+g.ux*t,y=g.a[1]+g.uy*t;if(x>b.x+n&&x<b.x+b.w-n&&y>b.y+n&&y<b.y+b.h-n)return true}return false})||room.els.some(function(e){if(e.k==='area'||e.k==='line'||e.k==='text')return false;var q;if(e.k==='door'){var sy=e.out?-e.w-13:e.w+8,c=loc2w(e,-e.w/2,0),d=loc2w(e,e.w/2,sy),x=loc2w(e,-e.w/2,sy),y=loc2w(e,e.w/2,0);q=bnd([c,d,x,y])}else{if(FEAT[e.k])return false;q=box(e)}return b.x<q.x1+gap&&b.x+b.w>q.x-gap&&b.y<q.y1+gap&&b.y+b.h>q.y-gap})}
 function fits(room,b){var p=room.poly,xs=[b.x+1,b.x+b.w/2,b.x+b.w-1],ys=[b.y+1,b.y+b.h/2,b.y+b.h-1];return xs.every(function(x){return ys.every(function(y){return inPoly(p,x,y)})})}
 function spot(room,w,h,pref,gap){/* first free spot, scanning out from a corner or side */
  var b=bnd(room.poly),best=null,x,y;for(y=b.y+3;y+h<=b.y1-2;y+=6)for(x=b.x+3;x+w<=b.x1-2;x+=6){var q={x:x,y:y,w:w,h:h};var sc=Math.hypot((x+w/2-b.x)/b.w-pref[0],(y+h/2-b.y)/b.h-pref[1]);if(best&&sc>=best.sc)continue;if(!fits(room,q)||clash(room,q,gap))continue;best={x:x,y:y,sc:sc}}return best}
@@ -50,14 +50,14 @@ function solid(e){return e.k==='item'&&!e.dt&&!FLOOR[e.s]&&!(e.s==='board'||e.s=
 function sat(a,b,tol){var A=corners(a),B=corners(b);function ax(P,Q){for(var i=0;i<4;i++){var p=P[i],q=P[(i+1)%4],nx=-(q[1]-p[1]),ny=q[0]-p[0],L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;var a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;P.forEach(function(v){var d=v[0]*nx+v[1]*ny;a0=Math.min(a0,d);a1=Math.max(a1,d)});Q.forEach(function(v){var d=v[0]*nx+v[1]*ny;b0=Math.min(b0,d);b1=Math.max(b1,d)});if(a1<=b0+tol||b1<=a0+tol)return true}return false}return !(ax(A,B)||ax(B,A))}
 var SEAT={chair:1,stool:1,office:1,bean:1,cushion:1},TOP={table:1,round:1,kidney:1,horseshoe:1,trap:1,half:1,desk:1,tdesk:1,compdesk:1,carrel:1,hex:1,ell:1,poly:1,tub:1};
 function paths(room,wide){
- var C=3,b=bnd(room.poly),nx=Math.ceil(b.w/C),ny=Math.ceil(b.h/C),blk=new Uint8Array(nx*ny),i,j,k,s=room.els.filter(solid),wl=room.els.filter(function(e){return e.k==='line'&&e.sub==='wall'});
+ var C=3,b=bnd(room.poly),nx=Math.ceil(b.w/C),ny=Math.ceil(b.h/C),blk=new Uint8Array(nx*ny),i,j,k,s=room.els.filter(solid),wl=hostSegs(room);
  for(j=0;j<ny;j++)for(i=0;i<nx;i++)if(!inPoly(room.poly,b.x+(i+.5)*C,b.y+(j+.5)*C))blk[j*nx+i]=1;
  s.forEach(function(e){var q=box(e);for(j=Math.max(0,Math.floor((q.y-b.y)/C));j<Math.min(ny,(q.y1-b.y)/C);j++)for(i=Math.max(0,Math.floor((q.x-b.x)/C));i<Math.min(nx,(q.x1-b.x)/C);i++){var l=w2loc(e,b.x+(i+.5)*C,b.y+(j+.5)*C);if(Math.abs(l[0])<=e.w/2&&Math.abs(l[1])<=e.d/2)blk[j*nx+i]=1}});
- wl.forEach(function(e){for(k=1;k<e.pts.length;k++){var g=seg([e.pts[k-1],e.pts[k]],0);for(var t=0;t<=g.L;t+=1.5){i=Math.floor((g.a[0]+g.ux*t-b.x)/C);j=Math.floor((g.a[1]+g.uy*t-b.y)/C);if(i>=0&&j>=0&&i<nx&&j<ny)blk[j*nx+i]=1}}});
+ wl.forEach(function(g){for(var t=0;t<=g.L;t+=1.5){if(inDoor(room,g,t,2))continue;i=Math.floor((g.a[0]+g.ux*t-b.x)/C);j=Math.floor((g.a[1]+g.uy*t-b.y)/C);if(i>=0&&j>=0&&i<nx&&j<ny)blk[j*nx+i]=1}});
  var R=(wide/2-1.5)/C,m=Math.ceil(R),off=[];for(j=-m;j<=m;j++)for(i=-m;i<=m;i++)if(i*i+j*j<=R*R)off.push([i,j]);
  var no=new Uint8Array(nx*ny);function dil(src,dst){for(j=0;j<ny;j++)for(i=0;i<nx;i++)if(src[j*nx+i])for(k=0;k<off.length;k++){var x=i+off[k][0],y=j+off[k][1];if(x>=0&&y>=0&&x<nx&&y<ny)dst[y*nx+x]=1}}
  dil(blk,no);for(j=0;j<ny;j++)for(i=0;i<nx;i++)if(i<R-.5||j<R-.5||i>nx-R-.5||j>ny-R-.5)no[j*nx+i]=1;
- var seen=new Uint8Array(nx*ny),st=[];room.els.filter(function(e){return e.k==='door'}).forEach(function(d){var p=loc2w(d,0,20),bi=-1,bd=40*40;for(j=0;j<ny;j++)for(i=0;i<nx;i++)if(!no[j*nx+i]){var q=Math.pow(b.x+(i+.5)*C-p[0],2)+Math.pow(b.y+(j+.5)*C-p[1],2);if(q<bd){bd=q;bi=j*nx+i}}if(bi>=0&&!seen[bi]){seen[bi]=1;st.push(bi)}});
+ var seen=new Uint8Array(nx*ny),st=[],dd=room.els.filter(function(e){return e.k==='door'}),od=dd.filter(function(e){return !e.on});(od.length?od:dd).forEach(function(d){var p=loc2w(d,0,20),bi=-1,bd=40*40;for(j=0;j<ny;j++)for(i=0;i<nx;i++)if(!no[j*nx+i]){var q=Math.pow(b.x+(i+.5)*C-p[0],2)+Math.pow(b.y+(j+.5)*C-p[1],2);if(q<bd){bd=q;bi=j*nx+i}}if(bi>=0&&!seen[bi]){seen[bi]=1;st.push(bi)}});
  while(st.length){k=st.pop();i=k%nx;j=(k-i)/nx;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(v){var x=i+v[0],y=j+v[1],q=y*nx+x;if(x>=0&&y>=0&&x<nx&&y<ny&&!seen[q]&&!no[q]){seen[q]=1;st.push(q)}})}
  var way=new Uint8Array(nx*ny);dil(seen,way);
  return {way:way,seen:seen,nx:nx,ny:ny,C:C,b:b,near:function(e,dist){var q=box(e);for(var j=Math.max(0,Math.floor((q.y-dist-b.y)/C));j<Math.min(ny,(q.y1+dist-b.y)/C);j++)for(var i=Math.max(0,Math.floor((q.x-dist-b.x)/C));i<Math.min(nx,(q.x1+dist-b.x)/C);i++)if(seen[j*nx+i])return true;return false}}}
@@ -66,11 +66,12 @@ function checkRoom(room){
  /* things in one small group may overlap (chair under desk); sharing a whole grouped space does not excuse it */
  var zoned={};room.els.forEach(function(e){if(e.k==='area')(e.gs||[]).concat(e.g||[]).forEach(function(g){zoned[g]=1})});function together(a,b){var B=(b.gs||[]).concat(b.g||[]);return (a.gs||[]).concat(a.g||[]).some(function(g){return !zoned[g]&&B.indexOf(g)>=0})}
 
- var out=[],S=room.els.filter(solid),doors=room.els.filter(function(e){return e.k==='door'});function nm(e){return nameOf(e)||'Item'}
+ var out=[],HS=hostSegs(room),S=room.els.filter(solid),doors=room.els.filter(function(e){return e.k==='door'});function nm(e){return nameOf(e)||'Item'}
  function add(lvl,t,ids){var o=out.filter(function(x){return x.t===t})[0];if(o){o.c++;o.ids=o.ids.concat(ids)}else out.push({l:lvl,t:t,ids:ids,c:1})}
  S.forEach(function(a,i){for(var j=i+1;j<S.length;j++){var b=S[j];if(together(a,b)||(SEAT[a.s]&&TOP[b.s])||(SEAT[b.s]&&TOP[a.s]))continue;if(sat(a,b,1.5))add(1,nm(a)+' and '+nm(b)+' overlap',[a.id,b.id])}
-  if(corners(a).some(function(c){return !inPoly(room.poly,c[0],c[1])&&nearWall(room.poly,c[0],c[1]).dist>1}))add(1,nm(a)+' goes past the wall',[a.id])});
- doors.forEach(function(d){var c=loc2w(d,0,d.w/2),z={k:'item',x:c[0],y:c[1],w:d.w,d:d.w,r:d.r};S.forEach(function(e){if(sat(z,e,2))add(1,nm(e)+' is in the way of a door',[e.id,d.id])});
+  if(corners(a).some(function(c){return !inPoly(room.poly,c[0],c[1])&&nearWall(room.poly,c[0],c[1]).dist>1}))add(1,nm(a)+' goes past the wall',[a.id]);
+  if(HS.some(function(g){if(a.on===g.id)return false;for(var t=0;t<=g.L;t+=3){var l=w2loc(a,g.a[0]+g.ux*t,g.a[1]+g.uy*t);if(Math.abs(l[0])<a.w/2-.5&&Math.abs(l[1])<a.d/2-.5)return true}return false}))add(1,nm(a)+' goes through a wall',[a.id])});
+ doors.forEach(function(d){var dp=d.nodoor||(d.sty&&d.sty!=='dutch')?Math.min(36,d.w):d.w,c=loc2w(d,0,d.on&&d.out?-5-dp/2:dp/2),z={k:'item',x:c[0],y:c[1],w:d.w,d:dp,r:d.r};S.forEach(function(e){if(sat(z,e,2))add(1,nm(e)+' is in the way of a door',[e.id,d.id])});
   room.els.forEach(function(l){if(l.k==='line'&&(l.sub==='cord'||l.sub==='net'))for(var i=1;i<l.pts.length;i++)for(var t=0;t<=1;t+=.05){var p=w2loc(z,l.pts[i-1][0]+(l.pts[i][0]-l.pts[i-1][0])*t,l.pts[i-1][1]+(l.pts[i][1]-l.pts[i-1][1])*t);if(Math.abs(p[0])<z.w/2-1&&Math.abs(p[1])<z.d/2-1){add(1,'A cord crosses a doorway',[l.id]);return}}})});
  room.els.forEach(function(o){if(o.k!=='outlet')return;var p=loc2w(o,0,2);S.forEach(function(e){if(e.h&&e.h<20)return;var l=w2loc(e,p[0],p[1]);if(Math.abs(l[0])<e.w/2&&Math.abs(l[1])<e.d/2+1)add(3,'An outlet is behind '+nm(e),[o.id,e.id])})});
  if(doors.length&&S.length){var P=paths(room,36);S.filter(function(e){return !SEAT[e.s]}).forEach(function(e){if(!P.near(e,18+14))add(2,'No 3 ft wide path from the door to '+nm(e),[e.id])})}
